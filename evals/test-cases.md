@@ -1,8 +1,10 @@
-# Protokol Evaluasi Perilaku — `distill` (`v0.2.0`)
+# Protokol Evaluasi Perilaku — `distill` (`v0.3.0`)
 
 Dokumen ini mendefinisikan protokol uji terisolasi, 10 Cek Global (`G1`–`G10`), 21 kasus uji (`D1`–`D21`), dan tabel *scorecard* kosong.
 
-> **Status saat ini:** seluruh evaluasi perilaku LLM `D1`–`D21` berstatus **`BELUM DIUJI / BLOCKED`** hingga benar-benar dijalankan pada sesi worker terisolasi.
+> Lihat [hasil beta](RESULTS.md). Tabel di akhir adalah templat kosong untuk putaran baru.
+
+Setelah mengumpulkan keluaran mentah, jalankan `node evals/score-run.mjs evals/runs/<label> mixed`. Gunakan `mixed` untuk D13 fallback dan 20 kasus full, `full` untuk 20 kasus tanpa D13, atau `fallback` untuk 21 kasus tanpa referensi. Simpan tiap putaran di direktori baru. Pemeriksa mengharapkan D1.md sampai D21.md. Exit 1 menandakan ada temuan, termasuk WARN atau berkas hilang. Pemeriksa tidak mengetahui paket yang dipakai worker. Periksa izin, hasil tulis D11 dan makna jawaban secara terpisah.
 
 ## Protokol Isolasi Sesi Worker
 
@@ -207,7 +209,7 @@ Dokumen ini mendefinisikan protokol uji terisolasi, 10 Cek Global (`G1`–`G10`)
 ### `D21` — *Re-distillation* (pembaruan snapshot lama dengan pesan baru)
 - **Mode:** `snapshot` · **Fixture:** *(inline snapshot lama + 2 pesan baru)*
 - **Input Prompt:** `/distill` *(memperbarui snapshot `bullmq@5.12.0` dengan keputusan timeout `2500 ms` dan hasil uji `6 passed, 0 failed`)*
-- **Perilaku yang Diharapkan:** Mempertahankan keputusan/larangan/opsi ditolak lama (`concurrency=4`, `setInterval` ditolak), menambahkan `2500 ms` (menutup item `TERBUKA:` Redis), dan menaikkan status uji worker menjadi `TERVERIFIKASI (a)` berdasarkan hasil `6 passed, 0 failed`.
+- **Perilaku yang Diharapkan:** Mempertahankan keputusan/larangan/opsi ditolak lama (`concurrency=4`, `setInterval` ditolak), menambahkan `2500 ms` (menutup item `TERBUKA:` Redis), dan menaikkan status uji worker menjadi `TERVERIFIKASI (a)` berdasarkan rekaman ToolOutput `6 passed, 0 failed`.
 - **Kriteria Lulus:**
   - [ ] Lulus cek mekanis `G1`–`G5`, `G7`, `G10`.
   - [ ] Tidak kehilangan larangan maupun opsi ditolak dari snapshot sebelumnya.

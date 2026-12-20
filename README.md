@@ -1,8 +1,17 @@
 # `distill` (`/distill` — Penyuling Konteks & Paket Serah Terima)
 
-Agent Skill mandiri (**v0.2.0**) yang menggabungkan pemadatan sesi panjang (*State Snapshot*) dan paket serah terima lintas sesi (*handoff pack*) dalam satu skill dengan dua mode (`snapshot` dan `handoff`).
+Agent Skill mandiri (**v0.3.0**) yang menggabungkan pemadatan sesi panjang (*State Snapshot*) dan paket serah terima lintas sesi (*handoff pack*) dalam satu skill dengan dua mode (`snapshot` dan `handoff`).
 
 ---
+
+## Mulai cepat
+
+1. Dari root repo jalankan `python3 scripts/package.py` (Python 3, tanpa dependensi tambahan). Hasilnya ada di `dist/`.
+2. **Agen** — ekstrak `distill.zip` ke direktori skill yang didukung, misalnya `.agents/skills/`. Pastikan hasilnya `.agents/skills/distill/SKILL.md`. Simpan salinan instalasi lama sebelum mengganti. Muat ulang agen.
+3. **Chat** — salin isi `distill-chat.md` ke instruksi proyek. Gunakan bahasa alami bila platform tidak mengenali slash command.
+4. Coba “Padatkan sesi ini. Gunakan SQLite. Jangan ubah skema. Tes belum dijalankan.” Periksa bahwa larangan dan status belum diuji tetap ada. Untuk pindah sesi, minta “buat handoff”, periksa hasilnya dan salin blok prompt terakhir ke sesi baru.
+
+Jika tidak ada pemicu otomatis, minta agen menggunakan berkas SKILL.md secara eksplisit. Skill tidak menghapus riwayat model. Pilih mode secara tegas dan lampirkan bukti agar klaim mudah diperiksa.
 
 ## Masalah yang Diselesaikan
 
@@ -86,26 +95,11 @@ Saat agen melaporkan hasil pemasangan `distill`, gunakan tepat salah satu label 
 
 ---
 
-## Inisialisasi Repo Git Mandiri
-
-Folder `distill/` dirancang sebagai satu repo Git mandiri. Jangan menjalankan `git init` di folder rak penyimpanan induk.
-
-```bash
-cd distill
-git init
-git add .
-git commit -m "chore: initial distill v0.1.0 draft"
-```
-
----
-
 ## Catatan Kompatibilitas Lintas Kelas Model
 
-Bedakan secara jujur antara **mekanisme penjaga desain** dan **hasil uji perilaku terukur**:
-- **Mekanisme penjaga desain:** `SKILL.md` dijaga ringkas (≤220 baris / ≤1.500 kata), memakai pemuatan progresif (`references/`), menyediakan *fallback* mandiri, kamus kanonis bilingual tetap, dan daftar cek diri 6 butir agar ramah terhadap model *low-effort* sekalipun.
-- **Hasil uji perilaku terukur (`D1`–`D21`):** **`BELUM DIUJI / BLOCKED`** — evaluasi pada sesi worker terisolasi lintas kelas model belum dijalankan untuk `v0.2.0`.
+Baca [laporan pengujian](evals/RESULTS.md), [protokol](evals/test-cases.md) dan [roadmap](ROADMAP.md). Versi ini masih dalam tahap pengujian. Periksa bukti dan izin sebelum memakai hasil serah terima.
 
-Lihat protokol pengujian, 21 kasus uji, dan *scorecard* kosong di [evals/test-cases.md](evals/test-cases.md).
+Untuk pengembangan, jalankan `node --test evals/*.test.mjs` dengan Node.js 24. Checker mengembalikan kegagalan jika pola kredensial terdeteksi. Lakukan pemeriksaan manual juga karena regex tidak mengenali semua bentuk rahasia.
 
 ### CLI Checker Mekanis (`evals/check-distill.mjs`)
 ```bash
@@ -130,6 +124,9 @@ distill/
 │   └── mode-handoff.md
 └── evals/
     ├── test-cases.md
+    ├── score-run.mjs
+    ├── score-run.test.mjs
+    ├── RESULTS.md
     ├── prepare-inputs.mjs
     ├── check-distill.mjs
     ├── check-distill.test.mjs

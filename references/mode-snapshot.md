@@ -7,6 +7,7 @@ Dokumen ini melengkapi `SKILL.md` saat mode `snapshot` dipilih (merampingkan kon
 Gunakan urutan tepat 8 blok berikut (tanpa basa-basi sebelum `## State Snapshot` maupun penutup ramah setelah `**Langkah Berikutnya**`).
 
 ### Baris Metadata
+Jika pengguna memilih snapshot sekarang dan handoff nanti, akhiri Target dengan `(snapshot eksplisit, handoff ditunda)`.
 Format: `**Mode**: snapshot · **Cakupan**: [penuh | parsial/terpotong: rentang] · **Target**: [tujuan/proyek singkat]`
 
 - **Baik:** `**Mode**: snapshot · **Cakupan**: parsial/terpotong: pesan awal tidak tersedia · **Target**: Perbaikan ekspor CSV billing`

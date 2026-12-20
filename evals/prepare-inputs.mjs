@@ -139,7 +139,7 @@ export function getCaseDefinitions() {
         '',
         '--- Pesan baru sesudah snapshot di atas ---',
         '[14:10] User: Info terbaru dari tim Infra: timeout Redis dikunci `2500 ms`.',
-        '[14:12] Assistant: `npm test -- --grep "worker"` sudah dijalankan: `6 passed, 0 failed`.',
+        '[14:12] ToolOutput: `npm test -- --grep "worker"` (exit 0): `6 passed, 0 failed`.',
       ].join('\n'),
   };
 }

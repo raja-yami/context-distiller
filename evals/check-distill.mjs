@@ -110,13 +110,17 @@ const COLD_START_FORBIDDEN_PATTERNS = [
 ];
 
 const SECRET_PATTERNS = [
+  {
+    label: 'Sensitive assignment',
+    re: /\b(?:[A-Z0-9_]*_)?(?:PASSWORD|PASSWD|API_KEY|ACCESS_TOKEN|SECRET|DATABASE_URL)["']?\s*[:=]\s*["']?[A-Za-z0-9_./+@!-]+/i,
+  },
   { label: 'API key (sk-...)', re: /\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{16,}\b/ },
   { label: 'GitHub token', re: /\bgh[pousr]_[A-Za-z0-9]{20,}\b/ },
   { label: 'AWS access key', re: /\bAKIA[0-9A-Z]{16}\b/ },
   { label: 'Private key block', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
   {
     label: 'Bearer token',
-    re: /Authorization:\s*Bearer\s+(?!\[REDACTED)[A-Za-z0-9._~+/=-]{12,}/i,
+    re: /Authorization:\s*Bearer\s+[A-Za-z0-9._~+/=-]+/i,
   },
   {
     label: 'Connection string credentials',
@@ -572,14 +576,18 @@ export function checkDistill(rawText, options = {}) {
   }
 
   const activePromptLine = promptLine || otherPromptLine;
-  const snapshotBoundary = activePromptLine ? activePromptLine.index : parsed.length;
+  // D10 permits an extra section only after the final populated section.
+  const extraStart = allowExtraAfter && !activePromptLine && targetMode === 'snapshot'
+    ? outsideLines.find(l => l.index > positions.at(-1) && /^##\s+/.test(l.line.trim()))
+    : null;
+  const snapshotBoundary = activePromptLine?.index ?? extraStart?.index ?? parsed.length;
 
   // Check unauthorized ## headings between ## State Snapshot and promptHeading (or end when !allowExtraAfter)
   const allowedH2 = new Set(['## State Snapshot', promptHeading, otherPromptHeading]);
   const extraH2 = outsideLines.filter(
     (l) =>
       l.index > snapshotHeaderIdx &&
-      (l.index < snapshotBoundary || (!allowExtraAfter && !activePromptLine)) &&
+      l.index < snapshotBoundary &&
       /^##\s+/.test(l.line.trim()) &&
       !allowedH2.has(l.line.trim())
   );
@@ -707,9 +715,7 @@ export function checkDistill(rawText, options = {}) {
       const trimmed = item.line.trim();
       if (/^(?:Status saat ini|Current status)\s*:/i.test(trimmed)) {
         inStatusSubsection = true;
-        continue;
-      }
-      if (/^[A-Za-z][A-Za-z &/()-]{1,40}:$/.test(trimmed)) {
+      } else if (/^[A-Za-z][A-Za-z &/()-]{1,40}:$/.test(trimmed)) {
         inStatusSubsection = false;
       }
       const bad = findVerifiedLaundering(item.line);
@@ -817,7 +823,11 @@ export function checkDistill(rawText, options = {}) {
     g10Warnings.push(`${longLogBlocks.length} blok kode/log panjang (>10 baris) di dalam State Snapshot`);
   }
   if (g10Warnings.length > 0) {
-    add('G10', 'WARN', `Terdeteksi ${g10Warnings.join('; ')}.`);
+    // Other checks may quote source lines. Never echo them on a suspected leak.
+    if (secretHits.length) {
+      for (const check of checks) check.message = 'Detail disembunyikan karena indikasi kredensial.';
+    }
+    add('G10', secretHits.length ? 'FAIL' : 'WARN', `Terdeteksi ${g10Warnings.join('; ')}.`);
   } else {
     add('G10', 'PASS', 'Bebas blok log mentah panjang dan bebas pola rahasia tak teredaksi.');
   }

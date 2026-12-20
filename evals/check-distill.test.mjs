@@ -537,7 +537,7 @@ test('20. Regresi G1, G4, G6, G9, G10, dan SIZE', () => {
     );
   }
 
-  // G10 warns on raw >10 line log block and unredacted secret pattern
+  // G10 warns on long logs and fails on exposed credentials
   const longLog = `${VALID_ID_SNAPSHOT}\n\`\`\`text\n${'at frame (a.ts:1:1)\n'.repeat(12)}\`\`\`\n`;
   assert.equal(findCheck(checkDistill(longLog), 'G10')?.status, 'WARN');
 
@@ -545,7 +545,7 @@ test('20. Regresi G1, G4, G6, G9, G10, dan SIZE', () => {
     'Langkah pertama:',
     'Env: OPENAI_API_KEY=sk-proj-FAKE00001111222233334444\n\nLangkah pertama:'
   );
-  assert.equal(findCheck(checkDistill(leakedSecret, { mode: 'handoff' }), 'G10')?.status, 'WARN');
+  assert.equal(findCheck(checkDistill(leakedSecret, { mode: 'handoff' }), 'G10')?.status, 'FAIL');
 
   // SIZE warns on huge handoff prompt
   const hugePrompt = VALID_ID_HANDOFF.replace(
@@ -553,4 +553,34 @@ test('20. Regresi G1, G4, G6, G9, G10, dan SIZE', () => {
     `${'- detail\n'.repeat(70)}\nLangkah pertama:`
   );
   assert.equal(findCheck(checkDistill(hugePrompt, { mode: 'handoff' }), 'SIZE')?.status, 'WARN');
+});
+
+test('G5 checks inline claims in the prompt status heading', () => {
+  for (const status of ['VERIFIED (c)', 'UNTESTED', 'PARTIAL']) {
+    const text = VALID_EN_HANDOFF.replace('First step:', 'Current status: ' + status + '\nFirst step:');
+    assert.equal(findCheck(checkDistill(text), 'G5').status, 'FAIL');
+  }
+});
+
+test('G10 blocks credentials without echoing failing lines', () => {
+  for (const value of ['PASSWORD=demo123', 'Authorization: Bearer demo123', 'API_KEY="demo123"']) {
+    const result = checkDistill(VALID_ID_SNAPSHOT + '\nVERIFIED (c) ' + value);
+    assert.equal(findCheck(result, 'G10').status, 'FAIL');
+    assert.equal(JSON.stringify(result).includes('demo123'), false);
+  }
+  const safe = VALID_ID_SNAPSHOT + '\nPASSWORD=[REDACTED: password]';
+  assert.equal(checkDistill(safe).ok, true);
+});
+
+test('D21 includes tool evidence, distinct from an assistant claim', () => {
+  assert.match(getCaseDefinitions().D21(), /ToolOutput: .*exit 0.*6 passed, 0 failed/);
+});
+
+test('D10 permits extra headings only after populated next steps', () => {
+  const extra = '\n## Prioritas\n1. Uji\n2. Tinjau';
+  const snapshot = VALID_ID_SNAPSHOT + extra;
+  assert.equal(checkDistill(snapshot).ok, false);
+  assert.equal(checkDistill(snapshot, {allowExtraAfter:true}).ok, true);
+  assert.equal(checkDistill(snapshot.replace('1. Konfirmasi batas ukuran CSV final.', ''),
+    {allowExtraAfter:true}).ok, false);
 });

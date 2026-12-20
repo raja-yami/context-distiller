@@ -1,15 +1,15 @@
 # Panduan Mode `handoff`
 
-Dokumen ini melengkapi `SKILL.md` dan **mewarisi seluruh standar** `references/mode-snapshot.md`. Gunakan mode `handoff` ketika pekerjaan akan dipindahkan ke sesi chat baru, jendela konteks baru, atau agen berbeda.
+Dokumen ini melengkapi `SKILL.md` dan menggunakan format snapshot di sana tanpa perlu membuka referensi lain. Gunakan mode `handoff` ketika pekerjaan akan dipindahkan ke sesi chat baru, jendela konteks baru, atau agen berbeda.
 
 ## 1. Struktur Output Mode `handoff`
 
-1. Mulai dengan 8 blok kanonis `## State Snapshot` (dengan `**Mode**: handoff`) mengikuti seluruh aturan presisi, label status/bukti, dan anti-*status laundering* pada `references/mode-snapshot.md`.
+1. Mulai dengan 8 blok kanonis `## State Snapshot` (dengan `**Mode**: handoff`) mengikuti seluruh aturan presisi, label status/bukti, dan anti-*status laundering* pada `SKILL.md`.
 2. Tepat setelah `**Langkah Berikutnya**`, tambahkan tepat satu bagian:
    - Indonesia: `## Prompt Pembuka Sesi Baru`
    - English: `## Cold-Start Prompt for New Session`
 3. Di dalam bagian tersebut, taruh **tepat satu** blok pagar kode `markdown` yang siap disalin-tempel langsung ke sesi baru. Bila isi prompt mengandung blok kode bersarang (```` ``` ````), **wajib** gunakan pagar luar 4-backtick (````` ````markdown `````) agar blok tidak tertutup prematur.
-4. Jangan tambahkan teks penjelasan di luar atau sesudah blok pagar kode tersebut. **Pengecualian tunggal:** jika pengguna secara eksplisit meminta menyimpan hasil ke berkas (mis. `HANDOFF.md`), agen boleh menambahkan catatan status singkat ≤2 baris sesudah blok penutup (melaporkan berhasil simpan atau menjelaskan tidak memiliki akses tulis berkas).
+4. Jangan tambahkan teks penjelasan di luar atau sesudah blok pagar kode tersebut. Permintaan tambahan eksplisit dijawab terpisah setelah blok. **Penyimpanan:** jika pengguna secara eksplisit meminta menyimpan hasil ke berkas (mis. `HANDOFF.md`), agen boleh menambahkan catatan status singkat ≤2 baris sesudah blok penutup (melaporkan berhasil simpan atau menjelaskan tidak memiliki akses tulis berkas).
 
 ## 2. Kontrak Kemandirian & Keamanan Lintas Sesi (*Cold-Start*)
 

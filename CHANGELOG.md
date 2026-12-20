@@ -1,5 +1,11 @@
 # Changelog — `distill`
 
+## `v0.3.0`
+
+- Pemilihan mode dari perintah aktif, penggabungan revisi, kompresi adaptif dan penjelasan bukti untuk handoff mandiri.
+- Checker memblokir pola kredensial, memeriksa klaim di baris status dan mendukung bagian tambahan D10. D21 menyertakan bukti alat.
+- Tambahan pemeriksa batch, [laporan](evals/RESULTS.md), [roadmap](ROADMAP.md) dan pembuat ZIP agen serta Markdown chat.
+
 ## `v0.2.0` — 2026-12-20
 
 Revisi menyeluruh hasil audit 3 putaran (lihat [revisi satu.md](revisi%20satu.md)): penguatan keamanan/redaksi rahasia, perbaikan bug pada eval harness, sinkronisasi spesifikasi ID ↔ EN, dan perluasan kasus uji ke `D1`–`D21`.

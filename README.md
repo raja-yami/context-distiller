@@ -1,6 +1,6 @@
 # `distill` (`/distill` — Penyuling Konteks & Paket Serah Terima)
 
-Agent Skill mandiri (**v0.1.0**) yang menggabungkan pemadatan sesi panjang (*State Snapshot*) dan paket serah terima lintas sesi (*handoff pack*) dalam satu skill dengan dua mode (`snapshot` dan `handoff`).
+Agent Skill mandiri (**v0.2.0**) yang menggabungkan pemadatan sesi panjang (*State Snapshot*) dan paket serah terima lintas sesi (*handoff pack*) dalam satu skill dengan dua mode (`snapshot` dan `handoff`).
 
 ---
 
@@ -103,9 +103,16 @@ git commit -m "chore: initial distill v0.1.0 draft"
 
 Bedakan secara jujur antara **mekanisme penjaga desain** dan **hasil uji perilaku terukur**:
 - **Mekanisme penjaga desain:** `SKILL.md` dijaga ringkas (≤220 baris / ≤1.500 kata), memakai pemuatan progresif (`references/`), menyediakan *fallback* mandiri, kamus kanonis bilingual tetap, dan daftar cek diri 6 butir agar ramah terhadap model *low-effort* sekalipun.
-- **Hasil uji perilaku terukur (`D1`–`D14`):** **`BELUM DIUJI / BLOCKED`** — evaluasi pada sesi worker terisolasi lintas kelas model belum dijalankan untuk `v0.1.0`.
+- **Hasil uji perilaku terukur (`D1`–`D21`):** **`BELUM DIUJI / BLOCKED`** — evaluasi pada sesi worker terisolasi lintas kelas model belum dijalankan untuk `v0.2.0`.
 
-Lihat protokol pengujian, 14 kasus uji, dan *scorecard* kosong di [evals/test-cases.md](evals/test-cases.md).
+Lihat protokol pengujian, 21 kasus uji, dan *scorecard* kosong di [evals/test-cases.md](evals/test-cases.md).
+
+### CLI Checker Mekanis (`evals/check-distill.mjs`)
+```bash
+node evals/check-distill.mjs <output.md> [--mode snapshot|handoff] [--expect-scope <regex>] \
+  [--require-tokens <csv>] [--require-token <literal>]... [--require-tokens-file <file>] \
+  [--allow-extra-after] [--json]
+```
 
 ---
 
@@ -116,6 +123,7 @@ distill/
 ├── SKILL.md
 ├── README.md
 ├── CHANGELOG.md
+├── revisi satu.md
 ├── .gitignore
 ├── references/
 │   ├── mode-snapshot.md

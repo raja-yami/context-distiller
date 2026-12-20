@@ -2,9 +2,11 @@
 
 Dokumen ini melengkapi `SKILL.md` saat mode `snapshot` dipilih (merampingkan konteks kerja di dalam sesi yang sama tanpa kehilangan fakta penting).
 
+**Aturan konflik:** bila email operasional dan dokumen resmi (atau vendor dan tim internal) menyebut batas berbeda, tulis kedua angka pada satu baris `KONFLIK:` / `CONFLICT:` meskipun keputusan final masih ditunggu. Simpan pertanyaan konfirmasi di langkah berikutnya. Salin heading `**Konflik / Asumsi / Pertanyaan Terbuka**` atau `**Conflicts / Assumptions / Open Questions**` persis.
+
 ## 1. Spesifikasi Setiap Bagian & Contoh Baik vs Buruk
 
-Gunakan urutan tepat 8 blok berikut (tanpa basa-basi sebelum `## State Snapshot` maupun penutup ramah setelah `**Langkah Berikutnya**`).
+Gunakan urutan tepat 8 blok berikut (tanpa basa-basi. Jika diminta, tambahkan bagian tugas terpisah setelah langkah, misalnya ## Prioritas dengan tepat dua butir untuk permintaan dua prioritas).
 
 ### Baris Metadata
 Jika pengguna memilih snapshot sekarang dan handoff nanti, akhiri Target dengan `(snapshot eksplisit, handoff ditunda)`.

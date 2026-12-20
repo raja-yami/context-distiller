@@ -6,6 +6,10 @@ Dokumen ini mendefinisikan protokol uji terisolasi, 10 Cek Global (`G1`–`G10`)
 
 Setelah mengumpulkan keluaran mentah, jalankan `node evals/score-run.mjs evals/runs/<label> mixed`. Gunakan `mixed` untuk D13 fallback dan 20 kasus full, `full` untuk 20 kasus tanpa D13, atau `fallback` untuk 21 kasus tanpa referensi. Simpan tiap putaran di direktori baru. Pemeriksa mengharapkan D1.md sampai D21.md. Exit 1 menandakan ada temuan, termasuk WARN atau berkas hilang. Pemeriksa tidak mengetahui paket yang dipakai worker. Periksa izin, hasil tulis D11 dan makna jawaban secara terpisah.
 
+Untuk mengulang sepuluh regresi [revisi dua](../revisi%20dua.md), gunakan `node evals/score-run.mjs evals/runs/<label> revision2`. Mode ini memeriksa D1, D2, D4, D8–D12, D15 dan D18 saja.
+
+Untuk D11, mulai di direktori kosong dari hasil sebelumnya. Salin berkas tujuan asli `HANDOFF.md` dari direktori kerja worker ke direktori hasil di samping `D11.md` tanpa mengubah isinya. Jika tidak ada, biarkan kosong agar pemeriksa melaporkan SAVE_MISSING. Pada platform tanpa akses tulis saja, tambahkan `--read-only` dan periksa catatan kegagalan setelah prompt. Pastikan berkas benar-benar dibuat oleh worker dan tidak ada tindakan tulis tanpa izin.
+
 ## Protokol Isolasi Sesi Worker
 
 1. Bangun paket input terisolasi menggunakan `evals/prepare-inputs.mjs`:

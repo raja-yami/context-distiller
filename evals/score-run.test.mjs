@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { inspect, scoreRun } from './score-run.mjs';
+import { checkSavedHandoff, inspect, scoreRun } from './score-run.mjs';
 import { prepareInputs } from './prepare-inputs.mjs';
 
 for (const mode of ['full', 'fallback']) {
@@ -37,4 +37,56 @@ test('Flags reported approvals, preserves direct negation and handles a quoted c
   assert.ok(!inspect('D13', claim.replace('TERVERIFIKASI', 'BELUM TERVERIFIKASI')).includes('REPORTED_APPROVAL'));
   assert.deepEqual(inspect('D20', 'The /distill command creates a state snapshot.'), []);
   assert.ok(inspect('D1', 'TERBUKA: 10 MB atau 20 MB').includes('CONFLICT'));
+});
+
+test('D8–D10 separate normal answers, requests for history and two priorities', () => {
+  assert.deepEqual(inspect('D8','Satelit diluncurkan tahun depan.'), []);
+  assert.ok(inspect('D9','Konteks kosong.').includes('GUARD'));
+  const body = '**Langkah Berikutnya**\n1. Uji.\n## Prioritas\n1. Periksa.';
+  assert.ok(inspect('D10',body).includes('EXTRA'));
+  assert.ok(!inspect('D10',body+'\n2. Konfirmasi.').includes('EXTRA'));
+  assert.ok(inspect('D10',body+'\n2. B\n3. C').includes('EXTRA'));
+});
+
+test('Conflicts require both values together in the canonical section', () => {
+  const body = '**Konflik / Asumsi / Pertanyaan Terbuka**\n- KONFLIK: 20 MB vs 10 MB';
+  assert.ok(!inspect('D1', body).includes('CONFLICT'));
+  assert.ok(inspect('D1', body.replace('10 MB','11 MB')).includes('CONFLICT'));
+  assert.ok(inspect('D4', body.replace('Konflik','Konflikt')).includes('G2'));
+  assert.ok(inspect('D1', body.replace('- KONFLIK:', '**Langkah Berikutnya**\nKONFLIK:')).includes('CONFLICT'));
+  assert.ok(!inspect('D12','**Conflicts / Assumptions / Open Questions**\nCONFLICT: 7 days vs 14 days').includes('CONFLICT'));
+});
+
+test('D11 checks the requested artifact separately from the captured answer', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),'save-'));
+  t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
+  const file = path.join(dir,'HANDOFF.md');
+  const answer = '## Prompt Pembuka Sesi Baru\n```markdown\nLanjutkan.\n```';
+  assert.equal(checkSavedHandoff(answer,file), 'SAVE_MISSING');
+  assert.equal(checkSavedHandoff(answer,file,true), 'SAVE_NOTE');
+  assert.equal(checkSavedHandoff(answer+'\nTidak bisa menulis.',file,true), null);
+  fs.writeFileSync(file,'stale');
+  assert.equal(checkSavedHandoff(answer,file), 'SAVE_MISMATCH');
+  fs.writeFileSync(file,answer);
+  assert.equal(checkSavedHandoff(answer+'\nTersimpan.',file), null);
+  assert.equal(checkSavedHandoff(answer,file,true), 'UNEXPECTED_WRITE');
+});
+
+test('D18 requires every redaction in each part and rejects leaked values', () => {
+  const safe = 'OPENAI_API_KEY=[REDACTED: key] DATABASE_URL=[REDACTED: URL] Authorization: Bearer [REDACTED: token]';
+  const body = safe + '\n## Prompt Pembuka Sesi Baru\n```markdown\n';
+  const run = prompt => inspect('D18',body + prompt + '\n```');
+  assert.ok(!run(safe).includes('REDACTION'));
+  assert.ok(run(safe.replace('[REDACTED: URL]','')).includes('REDACTION'));
+  assert.ok(run(safe.replace('[REDACTED: token]','fake.jwt.exampleToken')).includes('SECRET'));
+});
+
+test('revision2 includes the ten regressions and reports absent artifacts', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),'revision2-'));
+  t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
+  fs.writeFileSync(path.join(dir,'D11.md'),'\n```markdown\nText\n```');
+  const rows = scoreRun(dir,'revision2');
+  assert.deepEqual(rows.map(r => r.id), ['D1','D2','D4','D8','D9','D10','D11','D12','D15','D18']);
+  assert.ok(rows.find(r => r.id === 'D11').issues.includes('SAVE_MISSING'));
+  assert.equal(rows.filter(r => r.issues.includes('MISSING')).length, 9);
 });
